@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia Clínica - Registro Integral</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            line-height: 1.6; 
+            padding: 20px; 
+            background-color: #FFFFFF; 
+            color: #042928;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container { 
+            width: 100%;
+            max-width: 800px; 
+            background: #FFFFFF; 
+            padding: 35px; 
+            border-radius: 8px; 
+            border: 1px solid #A67C6D;
+            box-shadow: 0 4px 15px rgba(6, 61, 59, 0.1); 
+            box-sizing: border-box;
+        }
+        
+        h2 { 
+            color: #063D3B; 
+            border-bottom: 2px solid #C59D83; 
+            padding-bottom: 10px;
+            font-weight: 600;
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        h3 {
+            color: #063D3B;
+            font-size: 18px;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #C59D83;
+            padding-bottom: 5px;
+        }
+        
+        label { 
+            display: block; 
+            margin-top: 15px; 
+            font-weight: bold; 
+            color: #042928;
+            font-size: 14px;
+        }
+
+        .label-desc {
+            font-weight: normal;
+            font-size: 12px;
+            color: #A67C6D;
+            margin-top: -2px;
+            margin-bottom: 5px;
+        }
+
+        .instruction-note {
+            background-color: #F4DCD3;
+            padding: 10px 12px;
+            border-left: 3px solid #A67C6D;
+            font-size: 12px;
+            color: #042928;
+            margin-top: 5px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .payment-box {
+            background-color: #063D3B;
+            color: #FFFFFF;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            border: 2px solid #C59D83;
+        }
+
+        .payment-box h3 {
+            color: #C59D83;
+            border-bottom: 1px solid #A67C6D;
+            margin-top: 0;
+        }
+
+        .payment-box p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        input, textarea, select { 
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 5px; 
+            border: 1px solid #A67C6D; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            background-color: #FFFFFF;
+            color: #042928;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #063D3B;
+            box-shadow: 0 0 5px rgba(6, 61, 59, 0.2);
+        }
+        
+        button { 
+            margin-top: 20px; 
+            width: 100%; 
+            padding: 12px; 
+            background: linear-gradient(135deg, #C59D83, #A67C6D); 
+            color: #FFFFFF; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 15px; 
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        button:hover { background: #063D3B; }
+        .btn-secondary { background: #FFFFFF; color: #A67C6D; border: 1px solid #A67C6D; margin-top: 10px; }
+        .btn-secondary:hover { background: #F4DCD3; color: #042928; }
+        
+        .screen { display: none; }
+        .screen.active { display: block; }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            margin: 0 8px 0 0;
+        }
+
+        .screenshot-msg { 
+            display: none;
+            background: #F4DCD3; 
+            color: #042928;
+            padding: 15px; 
+            text-align: center; 
+            font-weight: bold; 
+            margin-top: 25px; 
+            border: 2px dashed #063D3B; 
+            border-radius: 4px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #063D3B;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container screen active" id="pantallaBienvenida">
+    <h2>Registro de Historia Clínica</h2>
+    <div class="instruction-note">
+        <p>El presente documento es un formato integral requerido para la apertura de expediente clínico. Es indispensable llenarlo con precisión.</p>
+    </div>
+
+    <div class="payment-box">
+        <h3>Información Administrativa y de Pago</h3>
+        <p>Le informamos respetuosamente que para la confirmación y agendamiento de su cita, es requisito indispensable realizar el pago correspondiente por adelantado. Puede efectuarse directamente en el consultorio o mediante transferencia bancaria a los siguientes datos:</p>
+        <br>
+        <p><strong>Titular:</strong> EDY YANICK ESPEJEL GARCÍA</p>
+        <p><strong>Banco:</strong> Santander STP</p>
+        <p><strong>Cuenta:</strong> 4001449239</p>
+        <p><strong>CLABE:</strong> 646180401614492398</p>
+        <p><strong>Correo:</strong> yanick608@gmail.com</p>
+        <p><strong>Contacto:</strong> 55 4589 4672</p>
+        <br>
+        <p><em>Favor de incluir su nombre completo en el concepto de pago.</em></p>
+    </div>
+
+    <button type="button" onclick="cambiarPantalla('pantallaFormulario')">Aceptar y Continuar al Registro</button>
+</div>
+
+<div class="container screen" id="pantallaFormulario">
+    <h2>Ficha Clínica Integral</h2>
+    <form id="historiaClinica" onsubmit="enviarDatos(event)">
+        
+        <h3>1. Datos de Identificación</h3>
+        <label>Nombre Completo:</label>
+        <input type="text" id="nombre" required>
+
+        <div class="form-grid-3">
+            <div><label>Fecha de Nac.</label><input type="date" id="fechaNacimiento" required></div>
+            <div><label>Edad</label><input type="number" id="edad" required></div>
+            <div><label>Sexo</label><input type="text" id="sexo" required></div>
+        </div>
+
+        <div class="form-grid">
+            <div><label>Estado Civil</label><input type="text" id="estadoCivil"></div>
+            <div><label>Ocupación</label><input type="text" id="ocupacion"></div>
+        </div>
+
+        <div class="form-grid">
+            <div><label>Teléfono</label><input type="tel" id="telefono" required></div>
+            <div><label>Correo Electrónico</label><input type="email" id="correo" required></div>
+        </div>
+
+        <h3>2. Contacto de Emergencia</h3>
+        <div class="form-grid-3">
+            <div><label>Nombre</label><input type="text" id="emergenciaNombre" required></div>
+            <div><label>Parentesco</label><input type="text" id="emergenciaParentesco" required></div>
+            <div><label>Teléfono</label><input type="tel" id="emergenciaTel" required></div>
+        </div>
+
+        <h3>3. Motivo de Consulta</h3>
+        <label>¿Qué lo/la trae a consulta?</label>
+        <textarea id="motivoConsulta" rows="3" required></textarea>
+        
+        <div class="form-grid">
+            <div><label>¿Desde cuándo presenta la situación?</label><input type="text" id="motivoTiempo"></div>
+            <div><label>Intensidad del malestar (0-10)</label><input type="number" id="motivoIntensidad" min="0" max="10"></div>
+        </div>
+
+        <h3>4. Antecedentes Médicos y Psiquiátricos</h3>
+        <label>¿Actualmente toma medicación médica o psiquiátrica?</label>
+        <textarea id="medicacion" rows="2" placeholder="Especifique medicamento, dosis e institución..."></textarea>
+
+        <label>Condiciones diagnosticadas (Marque las aplicables):</label>
+        <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" class="condicion" value="Ansiedad/Pánico"> Crisis de ansiedad / Pánico</label>
+            <label class="checkbox-item"><input type="checkbox" class="condicion" value="Depresión"> Episodios depresivos</label>
+            <label class="checkbox-item"><input type="checkbox" class="condicion" value="Diabetes/Hipertensión"> Diabetes / Hipertensión</label>
+            <label class="checkbox-item"><input type="checkbox" class="condicion" value="Neurológicas"> Enfermedades Neurológicas</label>
+            <label class="checkbox-item"><input type="checkbox" class="condicion" value="Alergias"> Alergias (Med/Alimentos)</label>
+        </div>
+
+        <h3>5. Consentimiento</h3>
+        <div class="instruction-note">
+            Acepto las condiciones del proceso terapéutico y el manejo confidencial de mis datos conforme a la LFPDPPP.
+        </div>
+
+        <button type="submit">Enviar Registro</button>
+        <div id="loadingMsg" class="loading">Procesando envío...</div>
+        <button type="button" class="btn-secondary" onclick="cambiarPantalla('pantallaBienvenida')">Volver</button>
+    </form>
+</div>
+
+<div class="container screen" id="pantallaResultado">
+    <h2 id="resultadoTitulo">Procesando...</h2>
+    
+    <div id="msgExito" style="display:none; text-align:center; color: #063D3B; font-weight:bold;">
+        <p>Los datos han sido enviados exitosamente al consultorio.</p>
+        <p>Nos pondremos en contacto a la brevedad para confirmar su cita.</p>
+    </div>
+
+    <div id="msgFallo" class="screenshot-msg">
+        <p><strong>ATENCIÓN: EL ENVÍO AUTOMÁTICO HA FALLADO.</strong></p>
+        <p>Por favor, tome una <strong>CAPTURA DE PANTALLA (SCREENSHOT)</strong> de esta vista y envíela directamente por WhatsApp al número <strong>55 4589 4672</strong> o al correo <strong>yanick608@gmail.com</strong>.</p>
+        <hr style="border-top: 1px dashed #063D3B; margin: 15px 0;">
+        <div style="text-align: left; font-weight: normal; font-size: 13px;" id="resumenDatosFallo"></div>
+    </div>
+</div>
+
+<script>
+    // INICIALIZACIÓN DE EMAILJS
+    emailjs.init("gbOZMupiRytgbY8cH5DUX");
+
+    function cambiarPantalla(pantallaId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(pantallaId).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    function enviarDatos(event) {
+        event.preventDefault();
+        
+        document.getElementById('loadingMsg').style.display = 'block';
+
+        const condiciones = Array.from(document.querySelectorAll('.condicion:checked')).map(cb => cb.value).join(', ');
+
+        const datosPaciente = {
+            nombre: document.getElementById('nombre').value,
+            edad: document.getElementById('edad').value,
+            telefono: document.getElementById('telefono').value,
+            motivo: document.getElementById('motivoConsulta').value,
+            medicacion: document.getElementById('medicacion').value || 'Ninguna',
+            condiciones: condiciones || 'Ninguna marcada'
+        };
+
+        emailjs.send("service_avzt25n", "template_d54jvr8", datosPaciente)
+            .then(function(response) {
+                document.getElementById('loadingMsg').style.display = 'none';
+                cambiarPantalla('pantallaResultado');
+                document.getElementById('resultadoTitulo').innerText = "Registro Completado";
+                document.getElementById('msgExito').style.display = 'block';
+            }, function(error) {
+                document.getElementById('loadingMsg').style.display = 'none';
+                cambiarPantalla('pantallaResultado');
+                document.getElementById('resultadoTitulo').innerText = "Acción Requerida";
+                document.getElementById('msgFallo').style.display = 'block';
+                
+                document.getElementById('resumenDatosFallo').innerHTML = `
+                    <strong>Nombre:</strong> ${datosPaciente.nombre} <br>
+                    <strong>Edad:</strong> ${datosPaciente.edad} <br>
+                    <strong>Teléfono:</strong> ${datosPaciente.telefono} <br>
+                    <strong>Motivo:</strong> ${datosPaciente.motivo} <br>
+                    <strong>Medicación:</strong> ${datosPaciente.medicacion} <br>
+                    <strong>Condiciones:</strong> ${datosPaciente.condiciones}
+                `;
+            });
+    }
+</script>
+</body>
+</html>
+
